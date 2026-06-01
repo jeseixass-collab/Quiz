@@ -1,0 +1,33 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile with game progress and score details",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string", "description": "The custom nickname of the user" },
+        "avatar": { "type": "string", "description": "The emoji avatar of the user" },
+        "totalPoints": { "type": "integer", "description": "Sum of all scores across completed sessions" },
+        "quizzesCompleted": { "type": "integer", "description": "Total number of completed quizzes" },
+        "highScores": {
+          "type": "object",
+          "description": "High score dictionary per difficulty level",
+          "properties": {
+            "facil": { "type": "integer" },
+            "medio": { "type": "integer" },
+            "dificil": { "type": "integer" }
+          },
+          "required": ["facil", "medio", "dificil"]
+        },
+        "lastPlayed": { "type": "string", "format": "date-time", "description": "ISO timestamp of the last active round" }
+      },
+      "required": ["username", "avatar", "totalPoints", "quizzesCompleted", "highScores", "lastPlayed"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Information about users containing profiles, scores, and finished quiz progress"
+    }
+  }
+}

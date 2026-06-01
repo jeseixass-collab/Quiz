@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Blueprint for UserProfile
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['username', 'avatar', 'totalPoints', 'quizzesCompleted', 'highScores', 'lastPlayed'])
+        && data.keys().size() == 6
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 32
+        && data.avatar is string && data.avatar.size() <= 8
+        && data.totalPoints is int && data.totalPoints >= 0
+        && data.quizzesCompleted is int && data.quizzesCompleted >= 0
+        && data.highScores is map
+        && data.highScores.keys().hasAll(['facil', 'medio', 'dificil'])
+        && data.highScores.keys().size() == 3
+        && data.highScores.facil is int && data.highScores.facil >= 0
+        && data.highScores.medio is int && data.highScores.medio >= 0
+        && data.highScores.dificil is int && data.highScores.dificil >= 0
+        && data.lastPlayed is string;
+    }
+
+    // Match block for users collection
+    match /users/{userId} {
+      // Allow retrieving user documents for leaderboard views and personal logins
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      
+      // Allow creation & updates only if the logged-in user is the owner
+      allow create: if isOwner(userId)
+                    && isValidId(userId)
+                    && isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId)
+                    && isValidId(userId)
+                    && isValidUserProfile(incoming());
+    }
+  }
+}

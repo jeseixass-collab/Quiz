@@ -1,0 +1,6 @@
+{
+  "name": "Quiz Bíblico",
+  "description": "Um quiz bíblico interativo com níveis de dificuldade, sistema de pontuação, ranking semanal e compartilhamento de resultados.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
